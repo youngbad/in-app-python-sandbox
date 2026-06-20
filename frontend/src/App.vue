@@ -203,10 +203,17 @@ const calculatePremium = async () => {
   
   if (!store.errors) {
     try {
-      const resObj = JSON.parse(store.output);
-      premiumResult.value = resObj;
+      let rawOutput = store.output;
+      // if output is a string, try parsing it
+      const resObj = typeof rawOutput === 'string' ? JSON.parse(rawOutput) : rawOutput;
+      
+      if (resObj && resObj.premium !== undefined) {
+         premiumResult.value = resObj;
+      } else {
+         store.errors = "Engine executed correctly, but didn't return 'premium' field. Check Sandbox output.";
+      }
     } catch(e) {
-      console.error("Output not JSON", e);
+      store.errors = "Could not parse output as JSON.";
     }
   }
   isCalculating.value = false;

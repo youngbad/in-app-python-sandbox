@@ -45,19 +45,23 @@ if __name__ == '__main__':
         )
         exec_time = time.time() - start_time
         
-        stdout_lines = process.stdout.strip().split('\\n')
+        stdout_lines = [line for line in process.stdout.strip().split('\n') if line.strip()]
         last_line = stdout_lines[-1] if stdout_lines else ""
         
+        # Wyciągamy pozostałe print() robione przez użytkownika
+        user_stdout = '\n'.join(stdout_lines[:-1]) if len(stdout_lines) > 1 else ""
+
         try:
             parsed_output = json.loads(last_line)
             output = parsed_output.get("data") if parsed_output.get("success") else parsed_output.get("error")
         except Exception:
             output = process.stdout
+            user_stdout = process.stdout
 
         return {
             "output": output,
             "execution_time": round(exec_time, 4),
-            "stdout": process.stdout,
+            "stdout": user_stdout,
             "stderr": process.stderr,
             "error": process.stderr if process.returncode != 0 else None
         }
